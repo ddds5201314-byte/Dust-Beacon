@@ -1,0 +1,18 @@
+# Every board gets its own identity. Never check in a build or device backup.
+LocalIdentity.h
+*.key
+*.pem
+*.p12
+*.der
+*.bin
+*.elf
+*.map
+*.hex
+*.uf2
+*.csv
+*.log
+*.zip
+.env*
+build/
+__pycache__/
+.DS_Store

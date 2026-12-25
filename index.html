@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151819">
+<meta name="description" content="Explore ESP32 dust readings, inspect a peak and preview a spray cycle in the Dust Beacon interface.">
+<meta name="referrer" content="no-referrer">
+<title>Dust Beacon · Interactive PM10 replay</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2316191a'/%3E%3Cpath d='M5 30 14 10M15 30 24 10M25 30 34 10' stroke='%2338dfbd' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./assets/dashboard.css">
+</head>
+<body>
+<noscript>Enable JavaScript to explore this recording.</noscript>
+<svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1.7A8.9 8.9 0 0 0 3.1 10.5c0 4.7 5.9 9.9 8.3 11.8.37.27.83.27 1.2 0 2.4-1.9 8.3-7.1 8.3-11.8A8.9 8.9 0 0 0 12 1.7Zm0 5.1a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 2v13m-6-5 6 6 6-6M3 15v6h18v-6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.7 2.1h4.6l.65 2.55a8 8 0 0 1 2.12 1.24l2.53-.72 2.3 3.97-1.93 1.86v2l1.93 1.86-2.3 3.97-2.53-.72a8 8 0 0 1-2.12 1.24l-.65 2.55H9.7l-.65-2.55a8 8 0 0 1-2.12-1.24l-2.53.72-2.3-3.97L4.03 13v-2L2.1 9.14l2.3-3.97 2.53.72a8 8 0 0 1 2.12-1.24Z"/><circle cx="12" cy="12" r="3.35"/></symbol>
+ <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4.7L5 21Z"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+ <symbol id="i-exit" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6M9 21v-6H3"/></symbol>
+ <symbol id="i-mask" viewBox="0 0 52 36"><path d="M8 10 23 3a8 8 0 0 1 6 0l15 7v12c0 5-10 11-18 11S8 27 8 22ZM8 11C-1 5-1 20 8 23m36-12c9-6 9 9 0 12M15 14h22m-22 7q11 2.7 22 0" stroke-width="2.7"/></symbol>
+ <symbol id="i-pm" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><circle cx="12" cy="2.8" r="1.7"/><circle cx="5.2" cy="7" r="1.5"/><circle cx="18.8" cy="7" r="1.5"/><circle cx="2.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="2"/><circle cx="21.5" cy="12" r="1.6"/><circle cx="5.2" cy="17" r="1.5"/><circle cx="18.8" cy="17" r="1.5"/><circle cx="12" cy="21.2" r="1.7"/></g></symbol>
+ <symbol id="i-temp" viewBox="0 0 24 24"><path d="M8.4 13.1V5a3.6 3.6 0 1 1 7.2 0v8.1a5.6 5.6 0 1 1-7.2 0ZM12 7v10"/><circle cx="12" cy="17.5" r="1.45" fill="currentColor"/></symbol>
+ <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 1.7C9.6 5.8 4.2 10.1 4.2 14.6a7.8 7.8 0 1 0 15.6 0C19.8 10 14.4 5.8 12 1.7Z"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8q0-2 1.9-1L21 11.1q1.5.9 0 1.8L7.9 20.2Q6 21.2 6 19.1Z"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10.4 10.4 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle fill="currentColor" cx="12" cy="20" r=".9"/></symbol>
+
+<symbol id="i-spray" viewBox="0 0 26 24"><g stroke-width="2.15" stroke-linecap="round"><path d="M8 3h10v4l3 3H5l3-3zM13 14v1m0 4v2M8 14l-.7 1.5M5 19l-1 2M18 14l.7 1.5M21 19l1 2"/></g></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="5" y="5" width="14" height="14" rx="2"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 48 23" fill="currentColor" aria-hidden="true"><path d="M0 21 9.6 2h5.9L6 21Zm15.9 0L25.5 2h5.9L22 21Zm15.9 0L41.4 2h5.9L38 21Z"/></svg><b>DUST BEACON</b></div>
+  <div class="location"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>Sand Yard</span><i>/</i><span>Loading Bay</span></div>
+  <div class="actions">
+   <button id="status" aria-label="About this bench replay" aria-haspopup="dialog"><i class="dot ok" id="dot"></i><span id="connection">Bench replay</span></button>
+   <button id="export" aria-label="Export readings as CSV" title="Export recorded readings and bookmarks"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg><span>Export CSV</span></button>
+   <button id="help" aria-label="Replay settings" aria-haspopup="dialog" title="Replay settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+<section class="hero" aria-label="Site and sensor readings">
+ <section id="camera" aria-label="Loading bay illustration" class="camera">
+  <img id="poster" alt="Illustration of a tipper truck unloading gravel into an open bay." src="./assets/yard.jpg" draggable="false">
+  <div class="scrim"></div>
+  <div class="lensTop">
+   <div class="lens-id"><i class="dot"></i><b>YARD 01</b><span class="slash">/</span><span id="lensState">Illustration</span></div>
+   <time id="clock"></time>
+  </div>
+  <div class="controls">
+   <button id="mark" title="Bookmark the displayed sample"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg><span id="markLabel">Bookmark</span></button>
+   <div class="videoTools">
+    <button id="toggle" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Scene info</span></button>
+    <button id="full" type="button" aria-label="Full screen" title="Full screen"><svg class="ico" aria-hidden="true"><use href="#i-full"/></svg></button>
+   </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+ </section>
+ <aside class="instrument" aria-label="Recorded readings">
+  <div class="primary">
+   <div class="pm-main">
+    <h1><strong>PM10</strong><span>Concentration</span></h1>
+    <div class="readout"><b id="ten" class="number" data-size="2">—</b><span class="unit">µg/m³</span></div>
+   </div>
+   <button class="signal" id="signal" type="button" aria-label="Beacon LED thresholds" aria-haspopup="dialog" title="See the three LED bands">
+    <span class="lampTitle">Beacon LEDs</span>
+    <span class="lamp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="pointer"><span id="bandLabel"></span></span></span>
+   </button>
+   <div class="actionRow">
+    <div class="advice"><svg class="mask ico" aria-hidden="true"><use href="#i-mask"/></svg><span id="message">Check respirator</span></div>
+    <button id="spray" type="button" title="Simulate one spray cycle. No hardware connected." aria-label="Spray Now" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-spray"/></svg><span>Spray Now</span></button>
+   </div>
+  </div>
+  <div class="secondary">
+    <div class="metric" data-key="pm25"><h2><svg class="ico" aria-hidden="true"><use href="#i-pm"/></svg>PM2.5</h2><div class="reading"><b class="number" id="fine">—</b><span class="unit">µg/m³</span></div><svg class="spark" id="pm25Plot" role="img" aria-label="PM2.5 over 60 seconds"></svg></div>
+<div class="metric" data-key="temp_c"><h2><svg class="ico" aria-hidden="true"><use href="#i-temp"/></svg>Temperature</h2><div class="reading"><b class="number" id="temp">—</b><span class="unit">°C</span></div><svg class="spark" id="temp_cPlot" role="img" aria-label="Temperature over 60 seconds"></svg></div>
+<div class="metric" data-key="rh_pct"><h2><svg class="ico" aria-hidden="true"><use href="#i-water"/></svg>Humidity</h2><div class="reading"><b class="number" id="humid">—</b><span class="unit">%</span></div><svg class="spark" id="rh_pctPlot" role="img" aria-label="Humidity over 60 seconds"></svg></div>
+  </div>
+ </aside>
+</section>
+<section class="trend" aria-label="Dust trend">
+ <div class="trendHeading">
+  <h2>PM10 trend</h2><span class="slash">/</span><span>Last 60 s</span>
+  <span id="collect"></span>
+  <span id="rate">2 s interval</span><button id="playback" type="button" title="Play readings from the bench recording" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+ </div>
+ <div id="timeline" tabindex="0" aria-label="Explore readings with the arrow keys. Press Enter to bookmark a sample.">
+  <svg id="plot" role="img" aria-label="PM10 over the last minute"></svg>
+  <div id="guide" hidden></div><div id="tooltip" role="tooltip" hidden></div>
+  <div id="plotEmpty">No samples</div>
+ </div>
+</section>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+ <div class="dialogTop"><h2 id="settingsTitle">Bench replay</h2><button class="dismiss" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <div class="diag">
+  <div><span>Data source</span><b>ESP32 bench recording</b></div>
+  <div><span>Recorded time</span><b>UTC+8</b></div>
+  <div><span>Sample interval</span><b>2 seconds</b></div>
+  <div><span>Camera</span><b>Off · Illustration</b></div>
+  <div><span>Spray control</span><b>Simulation only</b></div>
+ </div>
+ <p>Select Play to continue the recording, or Rewind to start at the first sample. Click the chart to pause and inspect a reading, then use the arrow keys to move. Press Enter to bookmark it. Export CSV includes all 76 readings and your bookmarks.</p>
+ <p>Spray Now previews a five-second cycle. Press Stop to end it early. This preview cannot send commands to the relay.</p>
+ <div class="formActions"><button class="positive" id="rewind">Rewind</button><button id="reset">Reset view</button><button class="dismiss">Close</button></div>
+</dialog>
+<dialog id="aboutLamp" aria-labelledby="lampInfo">
+ <div class="dialogTop"><h2 id="lampInfo">Beacon LEDs</h2><button class="dismiss" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <p>Three adjacent lights move up the strip as PM10 rises. This recording stays in the amber band. Select a colour below to preview the other positions.</p>
+ <div class="lamp-preview" data-hue="yellow"><div class="preview-stack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="preview-body"><strong id="lamp-position" aria-live="polite">Amber · Middle</strong><div class="hues"><button type="button" data-preview="green" aria-pressed="false">Green</button><button type="button" data-preview="yellow" aria-pressed="true">Amber</button><button type="button" data-preview="red" aria-pressed="false">Red</button></div></div></div>
+ <table><thead><tr><th>Colour</th><th>LEDs</th><th>Initial PM10 (µg/m³)</th></tr></thead><tbody>
+  <tr><th class="red">Red</th><td>1–3</td><td>100 or more</td></tr>
+  <tr><th class="yellow">Amber</th><td>4–6</td><td>50 to under 100</td></tr>
+  <tr><th class="green">Green</th><td>7–9</td><td>Under 50</td></tr>
+ </tbody></table>
+ <p>As the reading falls, the LEDs leave red below 95 and return to green below 45. This prevents flicker near the thresholds.</p>
+ <p class="notice">Prototype settings only. These bands do not establish safe exposure levels.</p>
+ <button type="button" class="positive dismiss">Got it</button>
+</dialog>
+<dialog id="caminfo" aria-labelledby="camInfoTitle">
+ <div class="dialogTop"><h2 id="camInfoTitle">Sand Yard</h2><button class="dismiss" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <p>This AI-generated scene shows how the loading bay might look from the beacon. The readings were recorded separately on an ESP32 test bench. No camera is connected to this demo.</p>
+ <button class="positive dismiss">Back to dashboard</button>
+</dialog>
+<script src="./assets/recording.js"></script>
+<script src="./assets/dashboard.js"></script>
+</body></html>
